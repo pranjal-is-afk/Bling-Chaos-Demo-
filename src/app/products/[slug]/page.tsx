@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ProductCardView } from "@/components/ProductCardView";
+import { TransitionLink } from "@/components/TransitionLink";
 import { SITE_CONFIG } from "@/config/site";
 import { PRODUCTS, formatInr, getProductBySlug } from "@/data/catalog";
 
@@ -52,13 +52,13 @@ export default async function ProductPage({
 
   return (
     <div className="space-y-6">
-      <Link
+      <TransitionLink
         href="/shop"
-        className="focus-ring inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] text-ink-muted transition-colors duration-150 hover:bg-baby-pink/40 hover:text-ink"
+        className="focus-ring inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] text-ink-muted transition-colors duration-150 hover:bg-baby-pink/35 hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
         <span>Back to shop</span>
-      </Link>
+      </TransitionLink>
 
       <ProductCardView product={product} isModal={false} />
     </div>

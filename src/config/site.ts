@@ -11,20 +11,49 @@ export const SITE_CONFIG = {
   },
   // Placeholders requested until Bling Chaos supplies final store details
   instagramHandle: "@blingchaos.placeholder",
-  instagramUrl: "",
   email: "hello@blingchaos.example",
   shopAddress: "Studio address placeholder (update in src/config/site.ts)",
   shopHours: "Hours placeholder (e.g. Tue–Sun, 11 am – 7 pm)",
+  shippingTerms:
+    "Shipping placeholder — dispatch timelines, charges, and tracking details will be added here.",
+  returnTerms:
+    "Returns placeholder — exchange window and damaged-item policy will be added here.",
   currencySymbol: "₹",
+  heroStillImage: "/images/aura-cuff.webp",
+  bannerImage: "/images/model-banner.webp",
   nav: [
     { label: "Shop", href: "/shop" },
+    { label: "Collections", href: "/#collections" },
     { label: "Custom", href: "/custom" },
     { label: "Contact", href: "/contact" },
   ] as const,
   promises: [
-    { key: "hypoallergenic", label: "Hypoallergenic" },
-    { key: "affordable", label: "Affordable" },
-    { key: "anti-tarnish", label: "Anti-tarnish" },
+    {
+      key: "anti-tarnish",
+      label: "Anti-tarnish",
+      detail: "PVD and rhodium finishes built to handle daily wear and light moisture.",
+    },
+    {
+      key: "hypoallergenic",
+      label: "Hypoallergenic",
+      detail: "Nickel-free 316L stainless steel and titanium posts made for sensitive skin.",
+    },
+    {
+      key: "affordable",
+      label: "Affordable",
+      detail: "Everyday designs priced transparently in rupees without retail mark-ups.",
+    },
   ] as const,
-  bannerImage: "/images/model-banner.webp",
+  customBudgets: [
+    "Under ₹1,000",
+    "₹1,000 – ₹2,500",
+    "₹2,500 – ₹5,000",
+    "₹5,000+",
+  ] as const,
+  categoryCards: [
+    { category: "Rings", image: "/images/mira-wave.webp", alt: "Sculpted gold wave ring" },
+    { category: "Earrings", image: "/images/noemi-drops.webp", alt: "Gold pearl chain drop earrings" },
+    { category: "Necklaces", image: "/images/vela-layered.webp", alt: "Layered silver pearl necklace" },
+    { category: "Bracelets", image: "/images/aura-cuff.webp", alt: "Open gold star cuff bracelet" },
+  ] as const,
 } as const;

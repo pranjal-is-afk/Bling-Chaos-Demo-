@@ -2,21 +2,34 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ProductTile } from "@/components/ProductTile";
 import {
   CATEGORIES,
   filterProducts,
+  isFilterCategory,
   type FilterCategory,
 } from "@/data/catalog";
 
-interface ShopGridProps {
-  readonly initialCategory?: FilterCategory;
-}
-
 const EASE_BC = [0.22, 1, 0.36, 1] as const;
 
-export function ShopGrid({ initialCategory = "All" }: ShopGridProps) {
-  const [selected, setSelected] = useState<FilterCategory>(initialCategory);
+export function ShopGrid() {
+  const searchParams = useSearchParams();
+  const rawCategory = searchParams.get("category") ?? "";
+  const urlCategory: FilterCategory = isFilterCategory(rawCategory)
+    ? rawCategory
+    : "All";
+
+  const [selectedOverride, setSelectedOverride] = useState<{
+    fromUrl: FilterCategory;
+    value: FilterCategory;
+  } | null>(null);
+
+  const selected =
+    selectedOverride && selectedOverride.fromUrl === urlCategory
+      ? selectedOverride.value
+      : urlCategory;
+
   const products = useMemo(() => filterProducts(selected), [selected]);
 
   return (
@@ -34,18 +47,20 @@ export function ShopGrid({ initialCategory = "All" }: ShopGridProps) {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setSelected(category)}
-              className={`focus-ring relative h-11 rounded-full px-5 text-[14px] leading-none transition-[color,transform,background-color,box-shadow] duration-150 active:scale-[0.97] ${
+              onClick={() =>
+                setSelectedOverride({ fromUrl: urlCategory, value: category })
+              }
+              className={`focus-ring relative h-11 rounded-full px-5 text-[14px] leading-none transition-[color,transform,background-color] duration-150 active:scale-[0.97] ${
                 active
-                  ? "pressed font-medium text-deep-rose"
-                  : "raised-sm text-ink hover:bg-baby-pink/45"
+                  ? "font-medium text-deep-rose"
+                  : "raised-sm text-ink hover:bg-baby-pink/35"
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="shop-active-chip"
                   transition={{ duration: 0.28, ease: EASE_BC }}
-                  className="pointer-events-none absolute inset-0 rounded-full border-2 border-deep-rose bg-baby-pink/35"
+                  className="pressed-active pointer-events-none absolute inset-0 rounded-full"
                 />
               )}
               <span className="relative z-10">{category}</span>
