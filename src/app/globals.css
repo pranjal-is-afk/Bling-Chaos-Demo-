@@ -59,19 +59,18 @@ body {
     box-shadow: inset -4px -4px 10px var(--highlight), inset 4px 4px 10px var(--soft-shadow);
   }
 
-  .pressed-selected {
-    background-color: rgba(233, 189, 188, 0.34);
-    box-shadow:
-      0 0 0 2px var(--deep-rose),
-      inset -4px -4px 10px var(--highlight),
-      inset 4px 4px 10px var(--soft-shadow);
+  /* Quiet inset active state for nav items and filter chips (no loud outer ring) */
+  .pressed-active {
+    background-color: rgba(233, 189, 188, 0.45);
+    box-shadow: inset -3px -3px 8px rgba(255, 255, 255, 0.85), inset 3px 3px 8px #d9bfc1;
   }
 
+  /* Subtle hairline ring solely on finish dots so metallic swatches remain unmistakable */
   .pressed-dot {
     background-color: var(--blush);
     box-shadow:
       0 0 0 2px var(--blush),
-      0 0 0 4px var(--deep-rose),
+      0 0 0 3.5px var(--ink),
       inset -3px -3px 7px var(--highlight),
       inset 3px 3px 7px var(--soft-shadow);
   }
@@ -101,7 +100,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Keep backdrop tint gentle without expensive blur on reduced-motion / low-power modes */
 .modal-backdrop {
   background-color: rgba(63, 35, 39, 0.24);
   backdrop-filter: blur(8px);

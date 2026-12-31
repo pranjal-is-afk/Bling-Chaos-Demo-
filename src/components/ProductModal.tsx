@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useBag } from "@/components/BagContext";
@@ -27,6 +27,7 @@ function isLowPowerDevice(): boolean {
 
 export function ProductModal({ product }: { readonly product: Product }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { restoreTileFocus } = useBag();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const liteBackdrop = useSyncExternalStore(
@@ -35,12 +36,17 @@ export function ProductModal({ product }: { readonly product: Product }) {
     () => false,
   );
 
+  // Next.js keeps parallel @modal slots mounted across soft navigations to sibling routes.
+  const isProductRoute = pathname.startsWith("/products/");
+
   const handleClose = useCallback(() => {
     restoreTileFocus(product.slug);
     router.back();
   }, [product.slug, restoreTileFocus, router]);
 
   useEffect(() => {
+    if (!isProductRoute) return;
+
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -70,7 +76,9 @@ export function ProductModal({ product }: { readonly product: Product }) {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [handleClose]);
+  }, [handleClose, isProductRoute]);
+
+  if (!isProductRoute) return null;
 
   return (
     <div

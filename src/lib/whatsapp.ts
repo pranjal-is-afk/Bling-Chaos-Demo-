@@ -1,10 +1,26 @@
 import { SITE_CONFIG } from "@/config/site";
-import { formatInr, type FinishOption, type Product } from "@/data/catalog";
+import {
+  formatInr,
+  type FinishOption,
+  type Product,
+  type ProductCategory,
+} from "@/data/catalog";
 
 export interface BagLine {
   readonly product: Product;
   readonly finish: FinishOption;
   readonly quantity: number;
+}
+
+export interface CustomRequestPayload {
+  readonly type: ProductCategory;
+  readonly idea: string;
+  readonly referenceProduct?: Product;
+  readonly photoFileNames: readonly string[];
+  readonly budget: string;
+  readonly neededByDate: string;
+  readonly customerName: string;
+  readonly customerPhone: string;
 }
 
 function toWhatsAppUrl(message: string): string {
@@ -47,6 +63,38 @@ export function buildBagWhatsAppUrl(items: readonly BagLine[]): string {
       `Total: ${formatInr(subtotal)}`,
     ].join("\n"),
   );
+}
+
+export function buildCustomRequestWhatsAppUrl(
+  payload: CustomRequestPayload,
+): string {
+  const lines = [
+    `Hi ${SITE_CONFIG.brandName}, I'd like to request a custom piece:`,
+    "",
+    `Type: ${payload.type}`,
+  ];
+
+  if (payload.referenceProduct) {
+    lines.push(
+      `Based on: ${payload.referenceProduct.name} (/products/${payload.referenceProduct.slug})`,
+    );
+  }
+  if (payload.idea.trim()) {
+    lines.push(`Idea: ${payload.idea.trim()}`);
+  }
+  if (payload.photoFileNames.length > 0) {
+    lines.push(
+      `Reference photos to attach here: ${payload.photoFileNames.join(", ")}`,
+    );
+  }
+  lines.push(`Budget: ${payload.budget}`);
+  if (payload.neededByDate) {
+    lines.push(`Needed by: ${payload.neededByDate}`);
+  }
+  lines.push(`Name: ${payload.customerName.trim()}`);
+  lines.push(`WhatsApp: ${payload.customerPhone.trim()}`);
+
+  return toWhatsAppUrl(lines.join("\n"));
 }
 
 export function buildGeneralWhatsAppUrl(note?: string): string {

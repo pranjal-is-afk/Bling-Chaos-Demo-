@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { MessageCircle, ShoppingBag, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { useBag } from "@/components/BagContext";
+import { TransitionLink } from "@/components/TransitionLink";
 import { formatInr } from "@/data/catalog";
 import { makeBagKey } from "@/lib/bag";
 import { buildBagWhatsAppUrl } from "@/lib/whatsapp";
@@ -121,13 +121,13 @@ export function BagDrawer() {
                     Add a piece from the shop to start a WhatsApp order.
                   </p>
                 </div>
-                <Link
+                <TransitionLink
                   href="/shop"
                   onClick={closeBag}
                   className="focus-ring mt-2 inline-flex h-11 items-center rounded-full bg-deep-rose px-6 text-[14px] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-deep-rose-hover active:scale-[0.97]"
                 >
                   Browse shop
-                </Link>
+                </TransitionLink>
               </div>
             ) : (
               <>

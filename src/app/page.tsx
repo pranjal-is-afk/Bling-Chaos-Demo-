@@ -1,17 +1,27 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BrandBanner } from "@/components/BrandBanner";
+import { HeroBraceletStage } from "@/components/HeroBraceletStage";
+import {
+  CategoryShowcase,
+  CustomCallout,
+  EverydayCraft,
+} from "@/components/HomeSections";
 import { ProductTile } from "@/components/ProductTile";
+import { TransitionLink } from "@/components/TransitionLink";
 import { getBestsellers } from "@/data/catalog";
 
 export default function HomePage() {
   const bestsellers = getBestsellers();
 
   return (
-    <div className="space-y-16 sm:space-y-20">
-      <BrandBanner asHero />
+    <div className="space-y-20 sm:space-y-24">
+      <HeroBraceletStage />
 
-      <section aria-labelledby="bestsellers-heading" className="space-y-8">
+      <section
+        id="bestsellers"
+        aria-labelledby="bestsellers-heading"
+        className="scroll-mt-28 space-y-8"
+      >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h2
@@ -25,13 +35,13 @@ export default function HomePage() {
             </p>
           </div>
 
-          <Link
+          <TransitionLink
             href="/shop"
-            className="focus-ring inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] font-medium text-deep-rose transition-colors duration-150 hover:bg-baby-pink/40"
+            className="focus-ring inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[14px] font-medium text-deep-rose transition-colors duration-150 hover:bg-baby-pink/35"
           >
             <span>View all</span>
             <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-          </Link>
+          </TransitionLink>
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
@@ -45,6 +55,15 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <CategoryShowcase />
+
+      {/* Per PRD: existing model photo banner sits after Bestsellers, rebuilt with live text */}
+      <BrandBanner />
+
+      <EverydayCraft />
+
+      <CustomCallout />
     </div>
   );
 }

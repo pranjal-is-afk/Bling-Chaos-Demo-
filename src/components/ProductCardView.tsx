@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronDown, MessageCircle, ShoppingBag, X } from "lucide-react";
+import { ChevronDown, MessageCircle, ShoppingBag, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useBag } from "@/components/BagContext";
+import { TransitionLink } from "@/components/TransitionLink";
 import { formatInr, type Product } from "@/data/catalog";
 import { buildProductWhatsAppUrl } from "@/lib/whatsapp";
 
@@ -74,9 +75,6 @@ export function ProductCardView({
     }
   };
 
-  const cardClasses =
-    "raised squircle-card relative flex w-full max-w-4xl flex-col overflow-hidden border border-hairline bg-blush md:flex-row md:items-stretch";
-
   return (
     <motion.div
       layoutId={isModal ? `${layoutPrefix}-card-${product.slug}` : undefined}
@@ -85,10 +83,8 @@ export function ProductCardView({
       dragConstraints={{ top: 0, bottom: 0 }}
       dragElastic={{ top: 0, bottom: 0.45 }}
       onDragEnd={isModal && isMobile ? handleDragEnd : undefined}
-      className={`${cardClasses} ${
-        isModal
-          ? "max-h-[92dvh] overflow-y-auto md:max-h-[82dvh] md:overflow-hidden"
-          : "mx-auto"
+      className={`raised squircle-card relative grid w-full max-w-4xl grid-cols-1 overflow-hidden border border-hairline bg-blush md:h-[520px] md:grid-cols-[56%_44%] ${
+        isModal ? "max-h-[92dvh] overflow-y-auto md:overflow-hidden" : "mx-auto"
       }`}
     >
       {isModal && (
@@ -100,24 +96,24 @@ export function ProductCardView({
         </div>
       )}
 
-      {/* Photo stays ~60% of the card on desktop and morphs from the grid tile */}
+      {/* Locked frame: desktop height stays fixed at 520px and mobile stays square so Details never stretches the photo */}
       <motion.div
         ref={mediaRef}
         layoutId={isModal ? `${layoutPrefix}-media-${product.slug}` : undefined}
         transition={{ duration: 0.45, ease: EASE_BC }}
-        className="relative aspect-square w-full shrink-0 overflow-hidden bg-blush md:aspect-auto md:w-[58%] md:min-h-[460px]"
+        className="relative aspect-square w-full shrink-0 overflow-hidden bg-blush md:aspect-auto md:h-[520px]"
       >
         <Image
           src={product.image}
           alt={product.imageAlt}
           fill
-          sizes="(max-width: 767px) 100vw, 560px"
+          sizes="(max-width: 767px) 100vw, 520px"
           priority
           className="object-cover"
         />
       </motion.div>
 
-      {/* Details fade in once the card shape settles so text never stretches */}
+      {/* Details fade in once the card shape settles; only the middle section scrolls so header and CTAs stay visible */}
       <motion.div
         initial={isModal ? { opacity: 0, y: 10 } : false}
         animate={{ opacity: 1, y: 0 }}
@@ -126,41 +122,41 @@ export function ProductCardView({
           delay: isModal ? 0.22 : 0,
           ease: EASE_BC,
         }}
-        className="relative flex flex-1 flex-col justify-between gap-6 p-6 sm:p-8"
+        className="relative flex flex-col gap-5 p-6 sm:p-8 md:h-[520px] md:overflow-hidden"
       >
-        <div className="space-y-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1.5">
-              <h1
-                id="product-card-title"
-                className="font-serif text-[32px] font-medium leading-[1.1] tracking-[-0.015em] text-ink sm:text-[36px]"
-              >
-                {product.name}
-              </h1>
-              <p className="tabular-nums text-[18px] text-ink-muted">
-                {formatInr(product.price)}
-              </p>
-            </div>
-
-            {isModal && onClose && (
-              <button
-                ref={closeRef}
-                type="button"
-                id="product-card-close"
-                onClick={onClose}
-                aria-label="Close product details"
-                className="focus-ring raised-sm flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-[background-color,transform] duration-150 hover:bg-baby-pink/40 active:scale-[0.97]"
-              >
-                <X className="h-[18px] w-[18px]" strokeWidth={1.5} />
-              </button>
-            )}
+        <div className="flex shrink-0 items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <h1
+              id="product-card-title"
+              className="font-serif text-[32px] font-medium leading-[1.1] tracking-[-0.015em] text-ink sm:text-[36px]"
+            >
+              {product.name}
+            </h1>
+            <p className="tabular-nums text-[18px] text-ink-muted">
+              {formatInr(product.price)}
+            </p>
           </div>
 
+          {isModal && onClose && (
+            <button
+              ref={closeRef}
+              type="button"
+              id="product-card-close"
+              onClick={onClose}
+              aria-label="Close product details"
+              className="focus-ring raised-sm flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-[background-color,transform] duration-150 hover:bg-baby-pink/40 active:scale-[0.97]"
+            >
+              <X className="h-[18px] w-[18px]" strokeWidth={1.5} />
+            </button>
+          )}
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
           <div className="space-y-2.5">
             <div
               role="radiogroup"
               aria-label="Finish"
-              className="flex items-center gap-3"
+              className="flex items-center gap-3 pt-1 pl-1"
             >
               {product.finishes.map((finish, index) => {
                 const active = index === finishIndex;
@@ -184,12 +180,15 @@ export function ProductCardView({
                 );
               })}
             </div>
-            <p className="text-[13px] text-ink-muted">{selectedFinish.label}</p>
+            <p className="pl-1 text-[13px] text-ink-muted">
+              {selectedFinish.label}
+            </p>
           </div>
 
           <div className="border-t border-hairline pt-4">
             <button
               type="button"
+              id="product-details-toggle"
               onClick={() => setDetailsOpen((prev) => !prev)}
               aria-expanded={detailsOpen}
               aria-controls="product-details-panel"
@@ -206,33 +205,44 @@ export function ProductCardView({
 
             <AnimatePresence initial={false}>
               {detailsOpen && (
-                <motion.dl
+                <motion.div
                   id="product-details-panel"
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.2, ease: EASE_BC }}
-                  className="mt-3 space-y-2.5 text-[13px] leading-relaxed text-ink-muted"
+                  className="mt-3 space-y-3 pb-2"
                 >
-                  <div>
-                    <dt className="font-medium text-ink">Material</dt>
-                    <dd>{product.details.material}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-medium text-ink">Size</dt>
-                    <dd>{product.details.size}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-medium text-ink">Care</dt>
-                    <dd>{product.details.care}</dd>
-                  </div>
-                </motion.dl>
+                  <dl className="space-y-2.5 text-[13px] leading-relaxed text-ink-muted">
+                    <div>
+                      <dt className="font-medium text-ink">Material</dt>
+                      <dd>{product.details.material}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-ink">Size</dt>
+                      <dd>{product.details.size}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium text-ink">Care</dt>
+                      <dd>{product.details.care}</dd>
+                    </div>
+                  </dl>
+
+                  <TransitionLink
+                    href={`/custom?ref=${product.slug}`}
+                    id="product-customise-link"
+                    className="focus-ring inline-flex items-center gap-1.5 rounded-full py-1 text-[13px] font-medium text-deep-rose transition-opacity duration-150 hover:opacity-80"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>Customise this</span>
+                  </TransitionLink>
+                </motion.div>
               )}
             </AnimatePresence>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex shrink-0 items-center gap-3 border-t border-hairline pt-4">
           <button
             type="button"
             id="product-add-to-bag"

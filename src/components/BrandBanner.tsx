@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight, Droplets, Sparkles, Tag } from "lucide-react";
+import { TransitionLink } from "@/components/TransitionLink";
 import { SITE_CONFIG } from "@/config/site";
 
 const PROMISE_ICONS = {
@@ -52,13 +52,13 @@ export function BrandBanner({ asHero = false }: BrandBannerProps) {
           </div>
 
           <div>
-            <Link
+            <TransitionLink
               href="/shop"
               className="focus-ring inline-flex h-12 items-center gap-2 rounded-full bg-deep-rose px-6 text-[15px] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-deep-rose-hover active:scale-[0.98]"
             >
               <span>Shop</span>
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-            </Link>
+            </TransitionLink>
           </div>
         </div>
 

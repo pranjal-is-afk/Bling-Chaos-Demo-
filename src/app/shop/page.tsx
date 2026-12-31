@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ShopGrid } from "@/components/ShopGrid";
 
 export const metadata: Metadata = {
@@ -22,7 +23,20 @@ export default function ShopPage() {
         </p>
       </div>
 
-      <ShopGrid />
+      <Suspense
+        fallback={
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((slot) => (
+              <div
+                key={slot}
+                className="raised squircle-tile aspect-[4/5] border border-hairline"
+              />
+            ))}
+          </div>
+        }
+      >
+        <ShopGrid />
+      </Suspense>
     </section>
   );
 }
