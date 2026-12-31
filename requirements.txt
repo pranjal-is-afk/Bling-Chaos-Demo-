@@ -1,0 +1,30 @@
+# Bling Chaos — Phase 1 Requirements
+#
+# This is a Next.js (Node.js / TypeScript) project, not a Python project.
+# Install JavaScript dependencies from package.json and package-lock.json with:
+#   npm install
+#
+# Run locally:
+#   npm run dev
+#   npm run build && npm start
+
+# Runtime prerequisites (verified versions)
+node>=22.23.5
+npm>=12.2.2
+
+# Runtime dependencies (package.json)
+lucide-react==1.98.0
+motion==15.1.0
+next==16.5.3
+react==19.3.1
+react-dom==19.3.1
+
+# Dev dependencies (package.json)
+@tailwindcss/turbopack==4.3.3
+@types/node>=20
+@types/react>=19
+@types/react-dom>=19
+eslint>=10
+eslint-config-next==16.5.3
+tailwindcss==4.3.3
+typescript>=5
