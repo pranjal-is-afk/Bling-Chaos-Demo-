@@ -26,7 +26,7 @@ const caveat = Caveat({
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   process.env.URL ??
-  "https://bling-chaos-demo.netlify.app";
+  "https://bling-chaos-store.netlify.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
