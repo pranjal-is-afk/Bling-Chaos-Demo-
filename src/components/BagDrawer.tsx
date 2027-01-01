@@ -132,7 +132,7 @@ export function BagDrawer() {
               </div>
             ) : (
               <>
-                <ul className="flex-1 space-y-4 overflow-y-auto py-5 pr-1">
+                <ul className="soft-scroll flex-1 space-y-4 overflow-y-auto py-5 pr-2">
                   {items.map((line) => (
                     <li
                       key={makeBagKey(line.product.slug, line.finish.id)}

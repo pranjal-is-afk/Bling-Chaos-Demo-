@@ -83,8 +83,8 @@ export function ProductCardView({
       dragConstraints={{ top: 0, bottom: 0 }}
       dragElastic={{ top: 0, bottom: 0.45 }}
       onDragEnd={isModal && isMobile ? handleDragEnd : undefined}
-      className={`raised squircle-card relative grid w-full max-w-4xl grid-cols-1 overflow-hidden border border-hairline bg-blush md:h-[520px] md:grid-cols-[56%_44%] ${
-        isModal ? "max-h-[92dvh] overflow-y-auto md:overflow-hidden" : "mx-auto"
+      className={`raised squircle-card relative grid w-full max-w-4xl grid-cols-1 overflow-hidden border border-hairline bg-blush md:h-[560px] md:grid-cols-[55%_45%] ${
+        isModal ? "soft-scroll max-h-[92dvh] overflow-y-auto md:overflow-hidden" : "mx-auto"
       }`}
     >
       {isModal && (
@@ -96,21 +96,23 @@ export function ProductCardView({
         </div>
       )}
 
-      {/* Locked frame: desktop height stays fixed at 520px and mobile stays square so Details never stretches the photo */}
+      {/* Locked frame: desktop height stays fixed at 560px and mobile stays square so Details never stretches the photo */}
       <motion.div
         ref={mediaRef}
         layoutId={isModal ? `${layoutPrefix}-media-${product.slug}` : undefined}
         transition={{ duration: 0.45, ease: EASE_BC }}
-        className="relative aspect-square w-full shrink-0 overflow-hidden bg-blush md:aspect-auto md:h-[520px]"
+        className="relative aspect-square w-full shrink-0 bg-blush p-3.5 sm:p-4 md:aspect-auto md:h-[560px]"
       >
-        <Image
-          src={product.image}
-          alt={product.imageAlt}
-          fill
-          sizes="(max-width: 767px) 100vw, 520px"
-          priority
-          className="object-cover"
-        />
+        <div className="pressed relative h-full w-full overflow-hidden rounded-[24px] border border-hairline bg-blush">
+          <Image
+            src={product.image}
+            alt={product.imageAlt}
+            fill
+            sizes="(max-width: 767px) 100vw, 500px"
+            priority
+            className="object-cover"
+          />
+        </div>
       </motion.div>
 
       {/* Details fade in once the card shape settles; only the middle section scrolls so header and CTAs stay visible */}
@@ -122,17 +124,17 @@ export function ProductCardView({
           delay: isModal ? 0.22 : 0,
           ease: EASE_BC,
         }}
-        className="relative flex flex-col gap-5 p-6 sm:p-8 md:h-[520px] md:overflow-hidden"
+        className="relative flex flex-col gap-4 p-6 sm:p-7 md:h-[560px] md:overflow-hidden"
       >
         <div className="flex shrink-0 items-start justify-between gap-4">
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <h1
               id="product-card-title"
-              className="font-serif text-[32px] font-medium leading-[1.1] tracking-[-0.015em] text-ink sm:text-[36px]"
+              className="font-serif text-[32px] font-medium leading-[1.08] tracking-[-0.015em] text-ink sm:text-[34px]"
             >
               {product.name}
             </h1>
-            <p className="tabular-nums text-[18px] text-ink-muted">
+            <p className="tabular-nums text-[17px] text-ink-muted">
               {formatInr(product.price)}
             </p>
           </div>
@@ -151,12 +153,12 @@ export function ProductCardView({
           )}
         </div>
 
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
-          <div className="space-y-2.5">
+        <div className="soft-scroll min-h-0 flex-1 space-y-4 overflow-y-auto pr-2">
+          <div className="space-y-2">
             <div
               role="radiogroup"
               aria-label="Finish"
-              className="flex items-center gap-3 pt-1 pl-1"
+              className="flex items-center gap-3 pl-1 pt-1"
             >
               {product.finishes.map((finish, index) => {
                 const active = index === finishIndex;
@@ -185,7 +187,7 @@ export function ProductCardView({
             </p>
           </div>
 
-          <div className="border-t border-hairline pt-4">
+          <div className="border-t border-hairline pt-3">
             <button
               type="button"
               id="product-details-toggle"
@@ -211,9 +213,9 @@ export function ProductCardView({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.2, ease: EASE_BC }}
-                  className="mt-3 space-y-3 pb-2"
+                  className="mt-2.5 space-y-2.5 pb-1"
                 >
-                  <dl className="space-y-2.5 text-[13px] leading-relaxed text-ink-muted">
+                  <dl className="space-y-2 text-[13px] leading-[1.45] text-ink-muted">
                     <div>
                       <dt className="font-medium text-ink">Material</dt>
                       <dd>{product.details.material}</dd>
@@ -236,7 +238,7 @@ export function ProductCardView({
                         closeProductModal({ skipHistoryBack: true });
                       }
                     }}
-                    className="focus-ring inline-flex items-center gap-1.5 rounded-full py-1 text-[13px] font-medium text-deep-rose transition-opacity duration-150 hover:opacity-80"
+                    className="focus-ring inline-flex items-center gap-1.5 rounded-full py-0.5 text-[13px] font-medium text-deep-rose transition-opacity duration-150 hover:opacity-80"
                   >
                     <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
                     <span>Customise this</span>
@@ -247,7 +249,7 @@ export function ProductCardView({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 border-t border-hairline pt-4">
+        <div className="flex shrink-0 items-center gap-3 border-t border-hairline pt-3.5">
           <button
             type="button"
             id="product-add-to-bag"
