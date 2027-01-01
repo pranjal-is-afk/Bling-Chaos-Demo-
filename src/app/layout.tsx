@@ -23,7 +23,8 @@ const caveat = Caveat({
   weight: ["500", "600"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://pranjal-is-afk.github.io";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -40,16 +41,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children, modal }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  readonly children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
       className={`${cormorant.variable} ${lato.variable} ${caveat.variable}`}
     >
       <body className="bg-blush font-sans text-ink antialiased">
-        <MotionRoot modal={modal} footer={<Footer />}>
-          {children}
-        </MotionRoot>
+        <MotionRoot footer={<Footer />}>{children}</MotionRoot>
       </body>
     </html>
   );

@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
+import type { MouseEvent } from "react";
+import { useBag } from "@/components/BagContext";
 import { formatInr, type Product } from "@/data/catalog";
 
 interface ProductTileProps {
@@ -18,6 +20,23 @@ export function ProductTile({
   priority = false,
   layoutPrefix,
 }: ProductTileProps) {
+  const { openProductModal } = useBag();
+
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    openProductModal(product.slug);
+  };
+
   return (
     <motion.article
       layout
@@ -28,8 +47,8 @@ export function ProductTile({
       className="h-full"
     >
       <Link
-        href={`/products/${product.slug}`}
-        scroll={false}
+        href={`/products/${product.slug}/`}
+        onClick={handleClick}
         data-product-tile={product.slug}
         className="focus-ring group block h-full rounded-[24px]"
       >

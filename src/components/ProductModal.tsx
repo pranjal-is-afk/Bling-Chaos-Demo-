@@ -1,11 +1,9 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { motion } from "motion/react";
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useBag } from "@/components/BagContext";
 import { ProductCardView } from "@/components/ProductCardView";
-import type { Product } from "@/data/catalog";
 
 const EASE_BC = [0.22, 1, 0.36, 1] as const;
 
@@ -25,10 +23,8 @@ function isLowPowerDevice(): boolean {
   return lowCores || lowMem;
 }
 
-export function ProductModal({ product }: { readonly product: Product }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { restoreTileFocus } = useBag();
+export function ProductModalLayer() {
+  const { activeProduct, closeProductModal } = useBag();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const liteBackdrop = useSyncExternalStore(
     noopSubscribe,
@@ -36,23 +32,15 @@ export function ProductModal({ product }: { readonly product: Product }) {
     () => false,
   );
 
-  // Next.js keeps parallel @modal slots mounted across soft navigations to sibling routes.
-  const isProductRoute = pathname.startsWith("/products/");
-
-  const handleClose = useCallback(() => {
-    restoreTileFocus(product.slug);
-    router.back();
-  }, [product.slug, restoreTileFocus, router]);
-
   useEffect(() => {
-    if (!isProductRoute) return;
+    if (!activeProduct) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        handleClose();
+        closeProductModal();
         return;
       }
       if (event.key !== "Tab" || !dialogRef.current) return;
@@ -76,39 +64,42 @@ export function ProductModal({ product }: { readonly product: Product }) {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [handleClose, isProductRoute]);
-
-  if (!isProductRoute) return null;
+  }, [activeProduct, closeProductModal]);
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="product-card-title"
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:p-6 md:items-center"
-    >
-      <motion.button
-        type="button"
-        aria-label="Close product dialog"
-        onClick={handleClose}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.25, ease: EASE_BC }}
-        className={`absolute inset-0 ${
-          liteBackdrop ? "modal-backdrop-lite" : "modal-backdrop"
-        }`}
-      />
+    <AnimatePresence>
+      {activeProduct && (
+        <div
+          key={activeProduct.slug}
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="product-card-title"
+          className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:p-6 md:items-center"
+        >
+          <motion.button
+            type="button"
+            aria-label="Close product dialog"
+            onClick={() => closeProductModal()}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: EASE_BC }}
+            className={`absolute inset-0 ${
+              liteBackdrop ? "modal-backdrop-lite" : "modal-backdrop"
+            }`}
+          />
 
-      <div className="relative z-10 flex w-full justify-center">
-        <ProductCardView
-          product={product}
-          isModal
-          onClose={handleClose}
-          layoutPrefix="product"
-        />
-      </div>
-    </div>
+          <div className="relative z-10 flex w-full justify-center">
+            <ProductCardView
+              product={activeProduct}
+              isModal
+              onClose={() => closeProductModal()}
+              layoutPrefix="product"
+            />
+          </div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }

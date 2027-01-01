@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -11,7 +12,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import type { FinishOption, Product } from "@/data/catalog";
+import { getProductBySlug, type FinishOption, type Product } from "@/data/catalog";
+import { BASE_PATH } from "@/lib/assets";
 import {
   BAG_STORAGE_KEY,
   addBagEntry,
@@ -46,6 +48,7 @@ interface BagContextValue {
   readonly bagOrigin: RectSnapshot | null;
   readonly flyItems: readonly FlyItem[];
   readonly bagButtonRef: RefObject<HTMLButtonElement | null>;
+  readonly activeProduct: Product | null;
   readonly openBag: () => void;
   readonly closeBag: () => void;
   readonly addToBag: (
@@ -56,6 +59,8 @@ interface BagContextValue {
   readonly removeFromBag: (slug: string, finishId: FinishOption["id"]) => void;
   readonly clearFlyItem: (id: number) => void;
   readonly restoreTileFocus: (slug: string) => void;
+  readonly openProductModal: (slug: string) => void;
+  readonly closeProductModal: (options?: { skipHistoryBack?: boolean }) => void;
 }
 
 const BagContext = createContext<BagContextValue | null>(null);
@@ -120,9 +125,87 @@ export function BagProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [bagOrigin, setBagOrigin] = useState<RectSnapshot | null>(null);
   const [flyItems, setFlyItems] = useState<FlyItem[]>([]);
+  const [activeProductSlug, setActiveProductSlug] = useState<string | null>(null);
 
   const bagButtonRef = useRef<HTMLButtonElement | null>(null);
   const flySeqRef = useRef(0);
+  const pushedHistoryRef = useRef(false);
+  const prevHistoryRef = useRef<{ url: string; state: unknown } | null>(null);
+
+  const restoreTileFocus = useCallback((slug: string) => {
+    requestAnimationFrame(() => {
+      const tile = document.querySelector<HTMLElement>(
+        `[data-product-tile="${CSS.escape(slug)}"]`,
+      );
+      tile?.focus({ preventScroll: true });
+    });
+  }, []);
+
+  const openProductModal = useCallback((slug: string) => {
+    const product = getProductBySlug(slug);
+    if (!product) return;
+    setActiveProductSlug(slug);
+    if (typeof window !== "undefined") {
+      if (!pushedHistoryRef.current) {
+        prevHistoryRef.current = {
+          url: window.location.href,
+          state: window.history.state,
+        };
+      }
+      window.history.pushState(
+        { blingProductModal: slug },
+        "",
+        `${BASE_PATH}/products/${slug}/`,
+      );
+      pushedHistoryRef.current = true;
+    }
+  }, []);
+
+  const closeProductModal = useCallback(
+    (options?: { skipHistoryBack?: boolean }) => {
+      const slugToFocus = activeProductSlug;
+      setActiveProductSlug(null);
+
+      if (pushedHistoryRef.current) {
+        pushedHistoryRef.current = false;
+        const previous = prevHistoryRef.current;
+        prevHistoryRef.current = null;
+        if (typeof window !== "undefined") {
+          if (options?.skipHistoryBack) {
+            if (previous) {
+              window.history.replaceState(previous.state, "", previous.url);
+            }
+          } else {
+            window.history.back();
+          }
+        }
+      }
+
+      if (slugToFocus) {
+        restoreTileFocus(slugToFocus);
+      }
+    },
+    [activeProductSlug, restoreTileFocus],
+  );
+
+  // Sync modal with browser Back/Forward buttons cleanly in static export mode
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      const state = event.state as { blingProductModal?: string } | null;
+      if (state && typeof state.blingProductModal === "string") {
+        setActiveProductSlug(state.blingProductModal);
+        pushedHistoryRef.current = true;
+      } else {
+        setActiveProductSlug((prev) => {
+          if (prev) restoreTileFocus(prev);
+          return null;
+        });
+        pushedHistoryRef.current = false;
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [restoreTileFocus]);
 
   const openBag = useCallback(() => {
     setBagOrigin(toRectSnapshot(bagButtonRef.current));
@@ -163,18 +246,13 @@ export function BagProvider({ children }: { children: ReactNode }) {
     setFlyItems((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
-  const restoreTileFocus = useCallback((slug: string) => {
-    requestAnimationFrame(() => {
-      const tile = document.querySelector<HTMLElement>(
-        `[data-product-tile="${CSS.escape(slug)}"]`,
-      );
-      tile?.focus({ preventScroll: true });
-    });
-  }, []);
-
   const items = useMemo(() => hydrateBagLines(entries), [entries]);
   const count = useMemo(() => getBagCount(entries), [entries]);
   const subtotal = useMemo(() => getBagSubtotal(items), [items]);
+  const activeProduct = useMemo(
+    () => (activeProductSlug ? getProductBySlug(activeProductSlug) ?? null : null),
+    [activeProductSlug],
+  );
 
   const value = useMemo<BagContextValue>(
     () => ({
@@ -185,12 +263,15 @@ export function BagProvider({ children }: { children: ReactNode }) {
       bagOrigin,
       flyItems,
       bagButtonRef,
+      activeProduct,
       openBag,
       closeBag,
       addToBag,
       removeFromBag,
       clearFlyItem,
       restoreTileFocus,
+      openProductModal,
+      closeProductModal,
     }),
     [
       items,
@@ -199,12 +280,15 @@ export function BagProvider({ children }: { children: ReactNode }) {
       isOpen,
       bagOrigin,
       flyItems,
+      activeProduct,
       openBag,
       closeBag,
       addToBag,
       removeFromBag,
       clearFlyItem,
       restoreTileFocus,
+      openProductModal,
+      closeProductModal,
     ],
   );
 

@@ -24,7 +24,7 @@ export function ProductCardView({
   onClose,
   layoutPrefix = "product",
 }: ProductCardViewProps) {
-  const { addToBag } = useBag();
+  const { addToBag, closeProductModal } = useBag();
   const [finishIndex, setFinishIndex] = useState(0);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -231,6 +231,11 @@ export function ProductCardView({
                   <TransitionLink
                     href={`/custom?ref=${product.slug}`}
                     id="product-customise-link"
+                    onClick={() => {
+                      if (isModal) {
+                        closeProductModal({ skipHistoryBack: true });
+                      }
+                    }}
                     className="focus-ring inline-flex items-center gap-1.5 rounded-full py-1 text-[13px] font-medium text-deep-rose transition-opacity duration-150 hover:opacity-80"
                   >
                     <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />

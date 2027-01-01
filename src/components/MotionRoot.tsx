@@ -6,15 +6,15 @@ import { BagDrawer } from "@/components/BagDrawer";
 import { BagProvider } from "@/components/BagContext";
 import { FlyToBagLayer } from "@/components/FlyToBagLayer";
 import { Header } from "@/components/Header";
+import { ProductModalLayer } from "@/components/ProductModal";
 import { TransitionProvider } from "@/components/TransitionContext";
 
 interface MotionRootProps {
   readonly children: ReactNode;
-  readonly modal: ReactNode;
   readonly footer: ReactNode;
 }
 
-export function MotionRoot({ children, modal, footer }: MotionRootProps) {
+export function MotionRoot({ children, footer }: MotionRootProps) {
   return (
     <MotionConfig reducedMotion="user">
       <TransitionProvider>
@@ -26,7 +26,7 @@ export function MotionRoot({ children, modal, footer }: MotionRootProps) {
             </main>
             {footer}
           </div>
-          {modal}
+          <ProductModalLayer />
           <BagDrawer />
           <FlyToBagLayer />
         </BagProvider>

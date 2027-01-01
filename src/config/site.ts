@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/assets";
+
 export const SITE_CONFIG = {
   brandName: "Bling Chaos",
   taglineLead: "Find your",
@@ -19,8 +21,8 @@ export const SITE_CONFIG = {
   returnTerms:
     "Returns placeholder — exchange window and damaged-item policy will be added here.",
   currencySymbol: "₹",
-  heroStillImage: "/images/aura-cuff.webp",
-  bannerImage: "/images/model-banner.webp",
+  heroStillImage: withBasePath("/images/aura-cuff.webp"),
+  bannerImage: withBasePath("/images/model-banner.webp"),
   nav: [
     { label: "Shop", href: "/shop" },
     { label: "Collections", href: "/#collections" },
@@ -51,9 +53,25 @@ export const SITE_CONFIG = {
     "₹5,000+",
   ] as const,
   categoryCards: [
-    { category: "Rings", image: "/images/mira-wave.webp", alt: "Sculpted gold wave ring" },
-    { category: "Earrings", image: "/images/noemi-drops.webp", alt: "Gold pearl chain drop earrings" },
-    { category: "Necklaces", image: "/images/vela-layered.webp", alt: "Layered silver pearl necklace" },
-    { category: "Bracelets", image: "/images/aura-cuff.webp", alt: "Open gold star cuff bracelet" },
+    {
+      category: "Rings",
+      image: withBasePath("/images/mira-wave.webp"),
+      alt: "Sculpted gold wave ring",
+    },
+    {
+      category: "Earrings",
+      image: withBasePath("/images/noemi-drops.webp"),
+      alt: "Gold pearl chain drop earrings",
+    },
+    {
+      category: "Necklaces",
+      image: withBasePath("/images/vela-layered.webp"),
+      alt: "Layered silver pearl necklace",
+    },
+    {
+      category: "Bracelets",
+      image: withBasePath("/images/aura-cuff.webp"),
+      alt: "Open gold star cuff bracelet",
+    },
   ] as const,
 } as const;

@@ -71,6 +71,14 @@ export function Footer() {
                 Contact
               </TransitionLink>
             </li>
+            <li>
+              <TransitionLink
+                href="/account"
+                className="focus-ring rounded transition-colors hover:text-deep-rose"
+              >
+                Account
+              </TransitionLink>
+            </li>
           </ul>
         </div>
 
@@ -78,6 +86,9 @@ export function Footer() {
           <p className="text-[13px] font-medium text-ink">Orders</p>
           <p className="tabular-nums text-[14px] text-ink-muted">
             WhatsApp: {SITE_CONFIG.whatsapp.display}
+          </p>
+          <p className="text-[13px] leading-relaxed text-ink-muted">
+            Online payment: Under development
           </p>
           <p className="text-[13px] leading-relaxed text-ink-muted">
             {SITE_CONFIG.instagramHandle}

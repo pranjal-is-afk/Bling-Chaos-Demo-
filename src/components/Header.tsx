@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag, User, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { useBag } from "@/components/BagContext";
@@ -45,7 +45,7 @@ export function Header() {
             {SITE_CONFIG.nav.map((item) => {
               const active =
                 !item.href.includes("#") &&
-                (pathname === item.href ||
+                (pathname.startsWith(item.href) ||
                   (item.href === "/shop" && pathname.startsWith("/products/")));
               return (
                 <TransitionLink
@@ -64,7 +64,21 @@ export function Header() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <TransitionLink
+              href="/account"
+              id="header-account-link"
+              aria-label="Account (under development)"
+              aria-current={pathname.startsWith("/account") ? "page" : undefined}
+              className={`focus-ring hidden h-11 w-11 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 active:scale-[0.97] md:flex ${
+                pathname.startsWith("/account")
+                  ? "pressed-active text-deep-rose"
+                  : "text-ink hover:bg-baby-pink/35"
+              }`}
+            >
+              <User className="h-[18px] w-[18px]" strokeWidth={1.5} />
+            </TransitionLink>
+
             <button
               ref={bagButtonRef}
               type="button"
@@ -112,27 +126,30 @@ export function Header() {
               transition={{ duration: 0.2, ease: EASE_BC }}
               className="raised mt-3 flex flex-col gap-1 rounded-[24px] border border-hairline p-2 md:hidden"
             >
-              {SITE_CONFIG.nav.map((item) => {
-                const active =
-                  !item.href.includes("#") &&
-                  (pathname === item.href ||
-                    (item.href === "/shop" && pathname.startsWith("/products/")));
-                return (
-                  <TransitionLink
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setMenuOpenPath(null)}
-                    className={`focus-ring flex h-11 items-center rounded-2xl px-4 text-[15px] transition-[background-color,color] duration-150 ${
-                      active
-                        ? "pressed-active font-medium text-deep-rose"
-                        : "text-ink hover:bg-baby-pink/35"
-                    }`}
-                  >
-                    {item.label}
-                  </TransitionLink>
-                );
-              })}
+              {[...SITE_CONFIG.nav, { label: "Account", href: "/account" }].map(
+                (item) => {
+                  const active =
+                    !item.href.includes("#") &&
+                    (pathname.startsWith(item.href) ||
+                      (item.href === "/shop" &&
+                        pathname.startsWith("/products/")));
+                  return (
+                    <TransitionLink
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMenuOpenPath(null)}
+                      className={`focus-ring flex h-11 items-center rounded-2xl px-4 text-[15px] transition-[background-color,color] duration-150 ${
+                        active
+                          ? "pressed-active font-medium text-deep-rose"
+                          : "text-ink hover:bg-baby-pink/35"
+                      }`}
+                    >
+                      {item.label}
+                    </TransitionLink>
+                  );
+                },
+              )}
             </motion.nav>
           )}
         </AnimatePresence>

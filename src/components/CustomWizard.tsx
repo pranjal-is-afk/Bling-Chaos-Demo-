@@ -315,9 +315,9 @@ export function CustomWizard() {
                 />
 
                 <p className="text-[12px] leading-relaxed text-ink-muted">
-                  WhatsApp links cannot auto-attach local files. Selected photo
-                  names are listed in your message so you can attach them right
-                  inside the chat.
+                  Cloud photo uploads are under development. Selected photo
+                  names are included in your WhatsApp message so you can attach
+                  them directly in chat.
                 </p>
               </div>
             </motion.div>

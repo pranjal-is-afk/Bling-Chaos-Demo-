@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { MessageCircle, ShoppingBag, Trash2, X } from "lucide-react";
+import { CreditCard, MessageCircle, ShoppingBag, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useBag } from "@/components/BagContext";
 import { TransitionLink } from "@/components/TransitionLink";
 import { formatInr } from "@/data/catalog";
@@ -23,6 +23,7 @@ export function BagDrawer() {
     closeBag,
     removeFromBag,
   } = useBag();
+  const [paymentNoteOpen, setPaymentNoteOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const wasOpenRef = useRef(false);
 
@@ -172,8 +173,8 @@ export function BagDrawer() {
                   ))}
                 </ul>
 
-                <div className="space-y-4 border-t border-hairline pt-4">
-                  <div className="flex items-baseline justify-between">
+                <div className="space-y-3 border-t border-hairline pt-4">
+                  <div className="flex items-baseline justify-between pb-1">
                     <span className="text-[14px] text-ink-muted">Subtotal</span>
                     <span className="tabular-nums font-serif text-[24px] font-medium text-ink">
                       {formatInr(subtotal)}
@@ -190,6 +191,27 @@ export function BagDrawer() {
                     <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.5} />
                     Order on WhatsApp
                   </a>
+
+                  <button
+                    type="button"
+                    id="bag-pay-online-btn"
+                    onClick={() => setPaymentNoteOpen((prev) => !prev)}
+                    aria-expanded={paymentNoteOpen}
+                    className="focus-ring raised-sm flex h-11 w-full items-center justify-center gap-2 rounded-full px-6 text-[14px] font-medium text-ink-muted transition-[background-color,color,transform] duration-150 hover:bg-baby-pink/30 hover:text-ink active:scale-[0.98]"
+                  >
+                    <CreditCard className="h-4 w-4" strokeWidth={1.5} />
+                    <span>Pay online (under development)</span>
+                  </button>
+
+                  {paymentNoteOpen && (
+                    <p
+                      role="status"
+                      className="rounded-2xl bg-baby-pink/35 px-4 py-2.5 text-[12px] leading-relaxed text-ink"
+                    >
+                      Online payment gateway (UPI and card checkout) is under
+                      development. Place your order directly on WhatsApp above.
+                    </p>
+                  )}
                 </div>
               </>
             )}
